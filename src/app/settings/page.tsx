@@ -1,0 +1,35 @@
+import { Suspense } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { PageHeader, Skeleton } from "@/components/PageHeader";
+import { SettingsForm } from "@/components/SettingsForm";
+
+export const metadata = { title: "Settings" };
+
+export default function SettingsPage() {
+  return (
+    <>
+      <PageHeader title="Settings" back="/" />
+      <Suspense fallback={<Skeleton lines={3} />}>
+        <SettingsLoader />
+      </Suspense>
+    </>
+  );
+}
+
+async function SettingsLoader() {
+  const supabase = await createClient();
+  const [{ data: settings }, { data: claims }] = await Promise.all([
+    supabase.from("settings").select("*").maybeSingle(),
+    supabase.auth.getClaims(),
+  ]);
+  return (
+    <SettingsForm
+      email={(claims?.claims.email as string | undefined) ?? ""}
+      initial={{
+        max_upload_mb: settings?.max_upload_mb ?? 50,
+        pomodoro_focus_min: settings?.pomodoro_focus_min ?? 25,
+        pomodoro_break_min: settings?.pomodoro_break_min ?? 5,
+      }}
+    />
+  );
+}

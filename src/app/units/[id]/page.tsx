@@ -1,0 +1,75 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { requestClock } from "@/lib/request";
+import { statusLabel } from "@/lib/types";
+import { FileManager } from "@/components/FileManager";
+import { OrderedList } from "@/components/OrderedList";
+import { PageHeader, Skeleton } from "@/components/PageHeader";
+import { UnitDetails } from "@/components/UnitDetails";
+
+export default function UnitPage({ params }: PageProps<"/units/[id]">) {
+  return (
+    <Suspense fallback={<><PageHeader title="…" back="/units" /><Skeleton lines={5} /></>}>
+      <Unit params={params} />
+    </Suspense>
+  );
+}
+
+async function Unit({ params }: Pick<PageProps<"/units/[id]">, "params">) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { today } = await requestClock();
+  const [{ data: unit }, { data: cats }, { data: chapters }, { data: files }, { data: settings }, { data: cards }, { data: questions }] =
+    await Promise.all([
+      supabase.from("units").select("*").eq("id", id).maybeSingle(),
+      supabase.from("unit_cats").select("*").eq("unit_id", id).order("date"),
+      supabase.from("chapters").select("id, title, status, archived_at").eq("unit_id", id).order("position"),
+      supabase.from("files").select("*").eq("unit_id", id).order("created_at", { ascending: false }),
+      supabase.from("settings").select("max_upload_mb").maybeSingle(),
+      supabase.from("flashcards").select("chapter_id, chapters!inner(unit_id)").eq("chapters.unit_id", id).is("archived_at", null),
+      supabase.from("questions").select("chapter_id, chapters!inner(unit_id)").eq("chapters.unit_id", id).is("archived_at", null),
+    ]);
+  if (!unit) notFound();
+
+  const count = (rows: { chapter_id: string }[] | null, chapterId: string) =>
+    (rows ?? []).filter((r) => r.chapter_id === chapterId).length;
+  const meta: Record<string, string> = {};
+  for (const c of chapters ?? []) {
+    const n = count(cards, c.id);
+    const q = count(questions, c.id);
+    meta[c.id] = `${statusLabel(c.status)} · ${n} card${n === 1 ? "" : "s"} · ${q} question${q === 1 ? "" : "s"}`;
+  }
+  const activeChapters = (chapters ?? []).filter((c) => !c.archived_at);
+
+  return (
+    <>
+      <PageHeader title={unit.name} back="/units" colour={unit.colour} subtitle={unit.archived_at ? "Archived" : unit.code} />
+      <div className="space-y-6">
+        <UnitDetails unit={unit} cats={cats ?? []} today={today} />
+
+        <section>
+          <h2 className="mb-2 text-sm font-semibold text-zinc-500">Chapters</h2>
+          <OrderedList
+            table="chapters"
+            parentId={unit.id}
+            noun="chapter"
+            hrefBase="/chapters/"
+            meta={meta}
+            items={(chapters ?? []).map((c) => ({ id: c.id, label: c.title, archived: !!c.archived_at }))}
+          />
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-sm font-semibold text-zinc-500">Files and links</h2>
+          <FileManager
+            unitId={unit.id}
+            chapters={activeChapters.map((c) => ({ id: c.id, title: c.title }))}
+            files={files ?? []}
+            maxMb={settings?.max_upload_mb ?? 50}
+          />
+        </section>
+      </div>
+    </>
+  );
+}
