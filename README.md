@@ -131,6 +131,8 @@ npm run dev
 The extension checks every 30 seconds and right when a session ends. Hard-block mode sends blocked sites to a countdown page. Warnings mode offers "Continue anyway (5 min)". The icon badge shows **ON** while blocking.
 
 ## Android app (phone)
+> **Status: not yet compiled or tested.** The code typechecks, but a full build couldn't finish in the development environment because of unreliable network access to Maven. The website, the PWA and the Chrome extension are fully tested. Without the Android app you still get the timers, lock mode, warnings and "phone-down" (leaving the app) on the phone through the installed PWA; only native app-blocking, Do Not Disturb and the widget need this app.
+
 The app wraps the web app and adds native blocking. Build the APK either way:
 
 - **In the cloud (no Android tools needed)**:

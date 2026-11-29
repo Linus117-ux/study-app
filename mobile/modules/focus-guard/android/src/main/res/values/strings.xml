@@ -1,0 +1,5 @@
+<resources>
+  <string name="focus_guard_service_label">Study focus guard</string>
+  <string name="focus_guard_service_description">Blocks the apps you choose while a study session, bedtime lock or study-first rule is active in the Study app. It only reads which app is opening; it does not read what you type or see.</string>
+  <string name="focus_widget_label">Study progress</string>
+</resources>
