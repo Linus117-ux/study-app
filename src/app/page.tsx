@@ -15,6 +15,7 @@ const SHORTCUTS = [
   { href: "/plan", label: "Study plan" },
   { href: "/progress", label: "Progress" },
   { href: "/progress/week", label: "Weekly report" },
+  { href: "/focus", label: "Focus control" },
   { href: "/tools", label: "Unit tools" },
   { href: "/creator", label: "Channel" },
   { href: "/solve", label: "Photo solver" },
@@ -55,6 +56,9 @@ async function Today() {
   const { now, timeZone, today } = await requestClock();
   const nowIso = now.toISOString();
   await ensureTodayPlan(supabase, today, nowIso);
+  // Keep the stored time zone in step with this device (devices use it for "today" and bedtime).
+  const { data: tzRow } = await supabase.from("settings").select("timezone, bedtime_start, exam_bedtime_start").maybeSingle();
+  if (tzRow && tzRow.timezone !== timeZone && timeZone !== "UTC") await supabase.from("settings").update({ timezone: timeZone }).not("user_id", "is", null);
 
   const [plan, activity, due, mistakes, units, cats, settings, progress] = await Promise.all([
     loadPlanRows(supabase, today),
@@ -101,6 +105,13 @@ async function Today() {
     .filter((n) => n.idle === null ? hasMaterial.has(n.unit.id) : n.idle >= 4)
     .slice(0, 3);
 
+  // Wind-down reminder in the 30 minutes before bedtime
+  const localHm = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const bedStart = tzRow?.bedtime_start ?? "23:00";
+  const minsToBed = (toMin(bedStart) - toMin(localHm) + 1440) % 1440;
+  const windDown = minsToBed > 0 && minsToBed <= 30;
+
   const planLeft = plan.filter((p) => p.status === "todo").reduce((s, p) => s + Math.max(0, p.minutes - p.done_minutes), 0);
 
   return (
@@ -111,6 +122,12 @@ async function Today() {
         <Stat href="/progress" value={minutesToday} label="Min today" />
         <Stat href="/progress" value={studyStreak} label="Day streak" />
       </section>
+
+      {windDown && (
+        <p className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900 dark:bg-indigo-500/10 dark:text-indigo-200">
+          🌙 Wind down: bedtime lock starts in {minsToBed} min. Finish this block, review a few cards, then put the phone away.
+        </p>
+      )}
 
       <section>
         <div className="mb-2 flex items-baseline justify-between">

@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "ai_results": {
+            "active_sessions": {
+                  Row: {
+                    "broken_at": string | null,"detail": string | null,"ends_at": string,"kind": string,"lock": boolean,"started_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "broken_at"?: string | null,"detail"?: string | null,"ends_at": string,"kind": string,"lock"?: boolean,"started_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "broken_at"?: string | null,"detail"?: string | null,"ends_at"?: string,"kind"?: string,"lock"?: boolean,"started_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_results": {
                   Row: {
                     "cache_key": string,"created_at": string,"id": string,"input_tokens": number,"kind": string,"model": string | null,"output": NonNullable<Json>,"output_tokens": number,"user_id": string
                   }
@@ -149,6 +163,20 @@ isOneToOne: false
                   }
                   Update: {
                     "body"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"name"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"device_tokens": {
+                  Row: {
+                    "created_at": string,"id": string,"last_seen_at": string | null,"name": string,"token_hash": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"last_seen_at"?: string | null,"name": string,"token_hash": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"last_seen_at"?: string | null,"name"?: string,"token_hash"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -445,16 +473,30 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"settings": {
+                },"screen_time_usage": {
                   Row: {
-                    "calendar_token": string,"channel_daily_min": number,"creator_unlock_minutes": number,"daily_minutes": number,"edit_days": (number)[],"exam_week_channel_min": number,"max_upload_mb": number,"pomodoro_break_min": number,"pomodoro_focus_min": number,"research_cap_min": number,"updated_at": string,"user_id": string,"weekly_goal_chapters": number,"weekly_goal_hours": number,"youtube_channel_id": string | null
+                    "created_at": string,"day": string,"id": string,"minutes": number,"source": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "calendar_token"?: string,"channel_daily_min"?: number,"creator_unlock_minutes"?: number,"daily_minutes"?: number,"edit_days"?: (number)[],"exam_week_channel_min"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"research_cap_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number,"youtube_channel_id"?: string | null
+                    "created_at"?: string,"day": string,"id"?: string,"minutes": number,"source"?: string,"user_id"?: string
                   }
                   Update: {
-                    "calendar_token"?: string,"channel_daily_min"?: number,"creator_unlock_minutes"?: number,"daily_minutes"?: number,"edit_days"?: (number)[],"exam_week_channel_min"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"research_cap_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number,"youtube_channel_id"?: string | null
+                    "created_at"?: string,"day"?: string,"id"?: string,"minutes"?: number,"source"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"settings": {
+                  Row: {
+                    "allowed_sites": (string)[],"auto_dnd": boolean,"bedtime_end": string,"bedtime_start": string,"blocked_apps": (string)[],"blocked_sites": (string)[],"blocking_mode": string,"calendar_token": string,"channel_daily_min": number,"creator_unlock_minutes": number,"daily_minutes": number,"earn_minutes_per_hour": number,"edit_days": (number)[],"exam_bedtime_start": string,"exam_week_channel_min": number,"lock_phrase": string,"max_upload_mb": number,"phone_down_challenge": boolean,"pomodoro_break_min": number,"pomodoro_focus_min": number,"research_cap_min": number,"timezone": string,"updated_at": string,"user_id": string,"weekly_goal_chapters": number,"weekly_goal_hours": number,"youtube_channel_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allowed_sites"?: (string)[],"auto_dnd"?: boolean,"bedtime_end"?: string,"bedtime_start"?: string,"blocked_apps"?: (string)[],"blocked_sites"?: (string)[],"blocking_mode"?: string,"calendar_token"?: string,"channel_daily_min"?: number,"creator_unlock_minutes"?: number,"daily_minutes"?: number,"earn_minutes_per_hour"?: number,"edit_days"?: (number)[],"exam_bedtime_start"?: string,"exam_week_channel_min"?: number,"lock_phrase"?: string,"max_upload_mb"?: number,"phone_down_challenge"?: boolean,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"research_cap_min"?: number,"timezone"?: string,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number,"youtube_channel_id"?: string | null
+                  }
+                  Update: {
+                    "allowed_sites"?: (string)[],"auto_dnd"?: boolean,"bedtime_end"?: string,"bedtime_start"?: string,"blocked_apps"?: (string)[],"blocked_sites"?: (string)[],"blocking_mode"?: string,"calendar_token"?: string,"channel_daily_min"?: number,"creator_unlock_minutes"?: number,"daily_minutes"?: number,"earn_minutes_per_hour"?: number,"edit_days"?: (number)[],"exam_bedtime_start"?: string,"exam_week_channel_min"?: number,"lock_phrase"?: string,"max_upload_mb"?: number,"phone_down_challenge"?: boolean,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"research_cap_min"?: number,"timezone"?: string,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number,"youtube_channel_id"?: string | null
                   }
                   Relationships: [
                     
@@ -601,6 +643,24 @@ isOneToOne: false
 { Args: { "token": string }; Returns: {
               "kind": string,"minutes": number,"starts_on": string,"title": string,"uid": string
             }[]
+                           },
+"compute_enforcement":
+{ Args: { "uid": string }; Returns: Json
+                           },
+"device_break_session":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"device_report_usage":
+{ Args: { "p_minutes": number,"p_token": string }; Returns: Json
+                           },
+"device_state":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"device_user":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"my_enforcement":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "owns_chapter":
 { Args: { "c": string }; Returns: boolean

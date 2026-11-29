@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { KIND_LABEL, type Budget, type ChannelKind } from "@/lib/creator/budget";
+import { clearActiveSession, setActiveSession } from "@/lib/active-session";
 
 type Running = { id: string; kind: ChannelKind; startedAt: number; endsAt: number };
 const KEY = "channel-session";
@@ -33,6 +34,7 @@ export function ChannelTimer({ budget }: { budget: Budget }) {
   async function finish(r: Running, endedAt: number, reason: string) {
     localStorage.removeItem(KEY);
     setRunning(null);
+    clearActiveSession("channel");
     const mins = Math.max(0, Math.round((Math.min(endedAt, r.endsAt) - r.startedAt) / 60_000));
     await createClient().from("channel_sessions").upsert(
       { id: r.id, kind: r.kind, minutes: mins, started_at: new Date(r.startedAt).toISOString(), ended_at: new Date(endedAt).toISOString() },
@@ -88,6 +90,7 @@ export function ChannelTimer({ budget }: { budget: Budget }) {
               const r = { id: crypto.randomUUID(), kind: kind as ChannelKind, startedAt: Date.now(), endsAt: Date.now() + minutes * 60_000 };
               localStorage.setItem(KEY, JSON.stringify(r));
               setRunning(r);
+              setActiveSession({ kind: "channel", detail: r.kind, endsAt: r.endsAt });
               setMsg(null);
             }}
           >

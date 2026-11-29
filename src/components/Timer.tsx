@@ -4,6 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { queueSession, syncPending } from "@/lib/offline";
 import { SawSomething } from "./creator/SawSomething";
+import { clearActiveSession, setActiveSession, type Enforcement } from "@/lib/active-session";
+import { createClient } from "@/lib/supabase/client";
 
 type Preset = { key: string; label: string; focus: number; rest: number };
 type Phase = "idle" | "focus" | "break";
@@ -20,6 +22,7 @@ type TimerState = {
   endsAt: number | null; // epoch ms, while running
   remainingMs: number | null; // while paused
   planItemId?: string | null; // when started from today's plan
+  lock?: boolean; // lock mode: early exit needs the lock phrase
 };
 
 const STORAGE_KEY = "focus-timer";
@@ -57,10 +60,12 @@ export function Timer({
   units,
   chapters,
   custom,
+  guard,
 }: {
   units: { id: string; name: string; colour: string }[];
   chapters: { id: string; title: string; unit_id: string }[];
   custom: { focus: number; rest: number };
+  guard: { lockPhrase: string; phoneDown: boolean };
 }) {
   const presets: Preset[] = [
     { key: "25/5", label: "25 / 5", focus: 25, rest: 5 },
@@ -77,6 +82,8 @@ export function Timer({
   };
   const [now, setNow] = useState(() => Date.now());
   const [message, setMessage] = useState<string | null>(null);
+  const [askPhrase, setAskPhrase] = useState(false);
+  const [phrase, setPhrase] = useState("");
 
   const params = useSearchParams();
 
@@ -139,6 +146,7 @@ export function Timer({
       chime();
       if (cur.phase === "focus") {
         logRef.current(cur, cur.focusMin, new Date(cur.endsAt));
+        clearActiveSession("study");
         setRef.current({ ...cur, phase: "break", sessionId: null, startedAt: null, planItemId: null, endsAt: cur.endsAt + cur.breakMin * 60_000 });
       } else {
         setRef.current({ ...cur, phase: "idle", endsAt: null });
@@ -158,22 +166,70 @@ export function Timer({
   function start() {
     setMessage(null);
     const t = Date.now();
-    setS({ ...s, phase: "focus", sessionId: crypto.randomUUID(), startedAt: new Date(t).toISOString(), endsAt: t + s.focusMin * 60_000, remainingMs: null });
+    const endsAt = t + s.focusMin * 60_000;
+    setS({ ...s, phase: "focus", sessionId: crypto.randomUUID(), startedAt: new Date(t).toISOString(), endsAt, remainingMs: null });
+    setActiveSession({ kind: "study", detail: units.find((u) => u.id === s.unitId)?.name ?? null, lock: !!s.lock, endsAt });
+  }
+
+  /** End the focus block now, logging the minutes done. */
+  function endFocus(reason?: string) {
+    const cur = stateRef.current;
+    if (cur.phase === "focus") {
+      const left = cur.remainingMs ?? (cur.endsAt ? Math.max(0, cur.endsAt - Date.now()) : 0);
+      const minutes = Math.floor((cur.focusMin * 60_000 - left) / 60_000);
+      if (minutes >= 1) logFocus(cur, minutes, new Date());
+      else setMessage("Stopped — under a minute, nothing logged.");
+      clearActiveSession("study");
+    }
+    setS({ ...cur, phase: "idle", sessionId: null, startedAt: null, endsAt: null, remainingMs: null, planItemId: null });
+    if (reason) setTimeout(() => setMessage((m) => `${reason} ${m ?? ""}`.trim()), 50);
   }
 
   function stop() {
-    if (s.phase === "focus") {
-      const minutes = Math.floor((s.focusMin * 60_000 - remaining) / 60_000);
-      if (minutes >= 1) logFocus(s, minutes, new Date());
-      else setMessage("Stopped — under a minute, nothing logged.");
+    if (s.phase === "focus" && s.lock) {
+      setAskPhrase(true);
+      setPhrase("");
+      return;
     }
-    setS({ ...s, phase: "idle", sessionId: null, startedAt: null, endsAt: null, remainingMs: null, planItemId: null });
+    endFocus();
   }
 
-  const pauseResume = () =>
-    paused
-      ? setS({ ...s, endsAt: Date.now() + s.remainingMs!, remainingMs: null })
-      : setS({ ...s, remainingMs: remaining, endsAt: null });
+  // Phone-down challenge (web): leaving the app for more than 20 s during focus breaks the session.
+  const endRef = useRef(endFocus);
+  useEffect(() => {
+    endRef.current = endFocus;
+  });
+  useEffect(() => {
+    if (!guard.phoneDown || s.phase !== "focus") return;
+    let hiddenAt: number | null = null;
+    const onVis = () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 20_000) endRef.current(`Phone-down challenge failed (away ${Math.round((Date.now() - hiddenAt) / 1000)} s).`);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [guard.phoneDown, s.phase]);
+
+  // If another device ends the session (e.g. Android phone-down challenge), stop here too.
+  useEffect(() => {
+    if (s.phase !== "focus") return;
+    const id = setInterval(async () => {
+      const cur = stateRef.current;
+      if (cur.phase !== "focus" || !cur.startedAt || Date.now() - Date.parse(cur.startedAt) < 60_000 || !navigator.onLine) return;
+      const { data } = await createClient().rpc("my_enforcement");
+      const st = data as Enforcement | null;
+      if (st && st.session?.kind !== "study") endRef.current("Session ended on another device.");
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [s.phase]);
+
+  const pauseResume = () => {
+    if (paused) {
+      const endsAt = Date.now() + s.remainingMs!;
+      setS({ ...s, endsAt, remainingMs: null });
+      if (s.phase === "focus") setActiveSession({ kind: "study", lock: !!s.lock, endsAt });
+    } else setS({ ...s, remainingMs: remaining, endsAt: null });
+  };
 
   const unitChapters = chapters.filter((c) => c.unit_id === s.unitId);
   const unit = units.find((u) => u.id === s.unitId);
@@ -226,12 +282,29 @@ export function Timer({
               </select>
             </div>
           </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="h-5 w-5 accent-indigo-600" checked={!!s.lock} onChange={(e) => setS({ ...s, lock: e.target.checked })} />
+            Lock mode — stopping early means typing a long sentence{guard.phoneDown ? "; leaving the app breaks the session" : ""}
+          </label>
           <button className="btn-primary min-h-16 w-full text-lg" onClick={start}>Start {s.focusMin} min focus</button>
         </>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <button className="btn-secondary min-h-14" onClick={pauseResume}>{paused ? "Resume" : "Pause"}</button>
+          <button className="btn-secondary min-h-14" onClick={pauseResume} disabled={!!s.lock && s.phase === "focus"} title={s.lock ? "Pausing is off in lock mode" : undefined}>
+            {s.lock && s.phase === "focus" ? "🔒 Locked" : paused ? "Resume" : "Pause"}
+          </button>
           <button className="btn-secondary min-h-14 text-red-600" onClick={stop}>{s.phase === "break" ? "Skip break" : "Stop"}</button>
+        </div>
+      )}
+      {askPhrase && (
+        <div className="card space-y-2 border-red-300 dark:border-red-800">
+          <p className="text-sm font-medium">Lock mode is on. To stop early, type this exactly:</p>
+          <p className="rounded-lg bg-zinc-100 p-2 text-sm select-none dark:bg-zinc-800">{guard.lockPhrase}</p>
+          <textarea className="input" rows={3} value={phrase} onChange={(e) => setPhrase(e.target.value)} onPaste={(e) => e.preventDefault()} aria-label="Lock phrase" />
+          <div className="flex gap-2">
+            <button className="btn flex-1 bg-red-600 text-white" disabled={phrase.trim() !== guard.lockPhrase.trim()} onClick={() => { setAskPhrase(false); endFocus(); }}>Stop session</button>
+            <button className="btn-secondary flex-1" onClick={() => setAskPhrase(false)}>Keep studying</button>
+          </div>
         </div>
       )}
       {running && <SawSomething compact />}

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/api/calendar"];
+const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/api/calendar", "/api/device"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
