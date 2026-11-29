@@ -653,6 +653,9 @@ isOneToOne: false
 "device_report_usage":
 { Args: { "p_minutes": number,"p_token": string }; Returns: Json
                            },
+"device_start_free_time":
+{ Args: { "p_minutes": number,"p_token": string }; Returns: Json
+                           },
 "device_state":
 { Args: { "p_token": string }; Returns: Json
                            },
