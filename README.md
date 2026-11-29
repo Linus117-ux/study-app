@@ -44,6 +44,14 @@ Core rule: **study goals come first; channel and free time unlock after them.**
 - **Full-text search** across everything, including text inside PDFs, images and recordings.
 - Every result is cached, so repeating a request costs nothing. Usage and an estimated cost are shown in Settings.
 
+### Import from an AI chat (no API key needed)
+**Home → Import from AI chat** (also on each unit and chapter):
+1. Pick the unit and chapter (or create a new chapter) and the number of flashcards and questions.
+2. **Copy prompt**, open Claude or ChatGPT, attach your notes, paste and send.
+3. Paste the JSON reply (or upload a `.json` file), tick what to keep, and **Save**.
+
+The importer copes with code fences and extra text around the JSON, and with multiple-choice answers given as a letter. Multiple-choice questions become tap-to-answer and mark themselves; wrong answers go to the mistake log. Calculation questions keep their step-by-step working as the solution.
+
 ### Phase 4 — Unit tools (`/tools`, and **Tools** on each unit)
 | Unit | Tools |
 | --- | --- |

@@ -16,6 +16,10 @@ export type PracticeQuestion = {
   unit: string;
   colour: string;
   streak?: number; // correct answers in a row, for mistake-log questions
+  type?: string; // open | mcq | short | calculation
+  options?: string[] | null; // multiple choice
+  answer?: string | null;
+  difficulty?: string | null;
 };
 
 /** One question at a time: attempt, reveal the worked solution, self-mark. Wrong answers go to the mistake log. */
@@ -26,6 +30,7 @@ export function Practice({ questions, doneHref, doneLabel }: { questions: Practi
   const [results, setResults] = useState<boolean[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [picked, setPicked] = useState<string | null>(null);
   const [hints, setHints] = useState<{ level: number; text: string }[]>([]);
   const [hintBusy, setHintBusy] = useState(false);
 
@@ -57,18 +62,19 @@ export function Practice({ questions, doneHref, doneLabel }: { questions: Practi
 
   const q = questions[index];
 
-  function mark(correct: boolean) {
+  function mark(correct: boolean, given: string = answer) {
     start(async () => {
       setError(null);
       const { error } = await createClient()
         .from("question_attempts")
-        .insert({ question_id: q.id, correct, answer: answer.trim() || null });
+        .insert({ question_id: q.id, correct, answer: given.trim() || null });
       if (error) return setError(`Couldn't save: ${error.message}`);
       setResults([...results, correct]);
       setIndex(index + 1);
       setAnswer("");
       setRevealed(false);
       setHints([]);
+      setPicked(null);
     });
   }
 
@@ -90,7 +96,31 @@ export function Practice({ questions, doneHref, doneLabel }: { questions: Practi
         </p>
       </div>
 
-      {!revealed ? (
+      {q.difficulty && <p className="-mt-2 text-xs text-zinc-500 capitalize">{q.difficulty}{q.type && q.type !== "open" ? ` · ${q.type === "mcq" ? "multiple choice" : q.type}` : ""}</p>}
+      {q.type === "mcq" && q.options && q.options.length > 1 ? (
+        <div className="space-y-2">
+          {q.options.map((o, j) => {
+            const isAnswer = o === q.answer;
+            const state = picked === null ? "" : isAnswer ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10" : picked === o ? "border-red-500 bg-red-50 dark:bg-red-500/10" : "opacity-60";
+            return (
+              <button key={j} disabled={picked !== null || pending} onClick={() => setPicked(o)}
+                className={`card flex w-full items-start gap-2 p-3 text-left text-sm ${state}`}>
+                <span className="font-semibold">{String.fromCharCode(65 + j)}.</span>
+                <MathText text={o} inline />
+              </button>
+            );
+          })}
+          {picked !== null && (
+            <>
+              <div className="card">
+                <p className={`font-semibold ${picked === q.answer ? "text-emerald-600" : "text-red-600"}`}>{picked === q.answer ? "Correct ✓" : "Not quite"}</p>
+                {q.solution && <MathText text={q.solution} className="mt-1 text-sm" />}
+              </div>
+              <button className="btn-primary min-h-14 w-full" disabled={pending} onClick={() => mark(picked === q.answer, picked)}>Next</button>
+            </>
+          )}
+        </div>
+      ) : !revealed ? (
         <>
           <textarea className="input min-h-28" placeholder="Work it out here (optional)…" value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="Your answer" />
           {hints.map((h, i) => (

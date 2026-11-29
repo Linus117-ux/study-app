@@ -10,7 +10,7 @@ import { ArchiveIcon, EditIcon } from "./icons";
 
 type Draft = { front: string; back: string };
 
-export function FlashcardManager({ chapterId, cards, dueCount }: { chapterId: string; cards: Flashcard[]; dueCount: number }) {
+export function FlashcardManager({ chapterId, unitId, cards, dueCount }: { chapterId: string; unitId: string; cards: Flashcard[]; dueCount: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -88,6 +88,7 @@ export function FlashcardManager({ chapterId, cards, dueCount }: { chapterId: st
         </Link>
         <button className="btn-secondary" onClick={() => { setEditing("new"); setDraft({ front: "", back: "" }); }}>New card</button>
       </div>
+      <Link href={`/import?chapter=${chapterId}&unit=${unitId}`} className="block text-center text-sm text-indigo-600 dark:text-indigo-400">Import flashcards &amp; questions from an AI chat →</Link>
       {editing === "new" && form}
       <ul className="space-y-2">
         {cards.length === 0 && editing !== "new" && <li className="card text-center text-sm text-zinc-500">No flashcards yet.</li>}

@@ -72,6 +72,7 @@ async function Unit({ params }: Pick<PageProps<"/units/[id]">, "params">) {
             meta={meta}
             items={(chapters ?? []).map((c) => ({ id: c.id, label: c.title, archived: !!c.archived_at }))}
           />
+          <Link href={`/import?unit=${unit.id}`} className="btn-secondary w-full">Import flashcards &amp; questions from an AI chat</Link>
           <SyllabusImport
             unitId={unit.id}
             existingCount={(chapters ?? []).length}

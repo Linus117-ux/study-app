@@ -13,7 +13,7 @@ export default function PracticePage({ searchParams }: PageProps<"/practice">) {
   );
 }
 
-const QUESTION_FIELDS = "id, question, solution, marks, source, chapters!inner(id, title, units!inner(name, colour))";
+const QUESTION_FIELDS = "id, question, solution, marks, source, type, options, answer, difficulty, chapters!inner(id, title, units!inner(name, colour))";
 
 async function PracticeLoader({ searchParams }: Pick<PageProps<"/practice">, "searchParams">) {
   const sp = await searchParams;
@@ -62,6 +62,10 @@ async function PracticeLoader({ searchParams }: Pick<PageProps<"/practice">, "se
 
 function toPractice(q: {
   id: string;
+  type: string;
+  options: unknown;
+  answer: string | null;
+  difficulty: string | null;
   question: string;
   solution: string;
   marks: number | null;
@@ -74,6 +78,10 @@ function toPractice(q: {
     solution: q.solution,
     marks: q.marks,
     source: q.source,
+    type: q.type,
+    options: Array.isArray(q.options) ? (q.options as string[]) : null,
+    answer: q.answer,
+    difficulty: q.difficulty,
     chapter: q.chapters.title,
     unit: q.chapters.units.name,
     colour: q.chapters.units.colour,

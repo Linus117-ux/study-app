@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/PageHeader";
 import { GearIcon, TimerIcon } from "@/components/icons";
 
 const SHORTCUTS = [
+  { href: "/import", label: "Import from AI chat" },
   { href: "/plan", label: "Study plan" },
   { href: "/progress", label: "Progress" },
   { href: "/progress/week", label: "Weekly report" },

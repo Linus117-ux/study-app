@@ -11,7 +11,7 @@ import { ArchiveIcon, EditIcon } from "./icons";
 type Draft = { question: string; solution: string; marks: string; source: string };
 const empty: Draft = { question: "", solution: "", marks: "", source: "" };
 
-export function QuestionManager({ chapterId, questions }: { chapterId: string; questions: (Question & { openMistake: boolean })[] }) {
+export function QuestionManager({ chapterId, unitId, questions }: { chapterId: string; unitId: string; questions: (Question & { openMistake: boolean })[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -92,6 +92,7 @@ export function QuestionManager({ chapterId, questions }: { chapterId: string; q
         </Link>
         <button className="btn-secondary" onClick={() => { setEditing("new"); setDraft(empty); }}>New question</button>
       </div>
+      <Link href={`/import?chapter=${chapterId}&unit=${unitId}`} className="block text-center text-sm text-indigo-600 dark:text-indigo-400">Import flashcards &amp; questions from an AI chat →</Link>
       {editing === "new" && form}
       <ul className="space-y-2">
         {questions.length === 0 && editing !== "new" && <li className="card text-center text-sm text-zinc-500">No questions yet.</li>}
@@ -104,6 +105,8 @@ export function QuestionManager({ chapterId, questions }: { chapterId: string; q
                 <button className="min-w-0 flex-1 text-left text-sm" onClick={() => setOpen(open === q.id ? null : q.id)} aria-expanded={open === q.id}>
                   <MathText text={q.question} />
                   <span className="mt-1 flex flex-wrap gap-1.5 text-xs text-zinc-500">
+                    {q.type !== "open" && <span className="chip bg-zinc-100 dark:bg-zinc-800">{q.type === "mcq" ? "MCQ" : q.type}</span>}
+                    {q.difficulty && <span className="chip bg-zinc-100 capitalize dark:bg-zinc-800">{q.difficulty}</span>}
                     {q.marks != null && <span>{q.marks} marks</span>}
                     {q.source && <span>· {q.source}</span>}
                     {q.openMistake && <span className="chip bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300">In mistake log</span>}
@@ -122,6 +125,11 @@ export function QuestionManager({ chapterId, questions }: { chapterId: string; q
               </div>
               {open === q.id && (
                 <div className="mt-3 border-t border-zinc-100 pt-3 text-sm dark:border-zinc-800">
+                  {q.type === "mcq" && Array.isArray(q.options) && (
+                    <ul className="mb-2 space-y-0.5">
+                      {(q.options as string[]).map((o, j) => <li key={j} className={o === q.answer ? "font-semibold text-emerald-700 dark:text-emerald-400" : ""}>{String.fromCharCode(65 + j)}. <MathText text={o} inline />{o === q.answer ? " ✓" : ""}</li>)}
+                    </ul>
+                  )}
                   <p className="label">Solution</p>
                   {q.solution ? <MathText text={q.solution} /> : <p className="text-zinc-500">No solution yet.</p>}
                 </div>

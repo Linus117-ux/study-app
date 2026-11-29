@@ -417,14 +417,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "ai_generated": boolean,"archived_at": string | null,"chapter_id": string,"created_at": string,"id": string,"marks": number | null,"question": string,"search": unknown,"solution": string,"source": string | null,"source_file_id": string | null,"topic_id": string | null,"updated_at": string,"user_id": string
+                    "ai_generated": boolean,"answer": string | null,"archived_at": string | null,"chapter_id": string,"created_at": string,"difficulty": string | null,"id": string,"marks": number | null,"options": Json | null,"question": string,"search": unknown,"solution": string,"source": string | null,"source_file_id": string | null,"topic_id": string | null,"type": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_generated"?: boolean,"archived_at"?: string | null,"chapter_id": string,"created_at"?: string,"id"?: string,"marks"?: number | null,"question": string,"search"?: never,"solution"?: string,"source"?: string | null,"source_file_id"?: string | null,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "ai_generated"?: boolean,"answer"?: string | null,"archived_at"?: string | null,"chapter_id": string,"created_at"?: string,"difficulty"?: string | null,"id"?: string,"marks"?: number | null,"options"?: Json | null,"question": string,"search"?: never,"solution"?: string,"source"?: string | null,"source_file_id"?: string | null,"topic_id"?: string | null,"type"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "ai_generated"?: boolean,"archived_at"?: string | null,"chapter_id"?: string,"created_at"?: string,"id"?: string,"marks"?: number | null,"question"?: string,"search"?: never,"solution"?: string,"source"?: string | null,"source_file_id"?: string | null,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "ai_generated"?: boolean,"answer"?: string | null,"archived_at"?: string | null,"chapter_id"?: string,"created_at"?: string,"difficulty"?: string | null,"id"?: string,"marks"?: number | null,"options"?: Json | null,"question"?: string,"search"?: never,"solution"?: string,"source"?: string | null,"source_file_id"?: string | null,"topic_id"?: string | null,"type"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {

@@ -59,11 +59,11 @@ async function Chapter({ params }: Pick<PageProps<"/chapters/[id]">, "params">) 
       {chapter.archived_at && <p className="mb-4 rounded-xl bg-amber-100 p-3 text-sm text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">This chapter is archived. Restore it from the unit page.</p>}
       <Tabs
         tabs={[
-          { key: "cards", label: `Cards (${cards?.length ?? 0})`, content: <FlashcardManager chapterId={chapter.id} cards={cards ?? []} dueCount={dueCount} /> },
+          { key: "cards", label: `Cards (${cards?.length ?? 0})`, content: <FlashcardManager chapterId={chapter.id} unitId={chapter.units.id} cards={cards ?? []} dueCount={dueCount} /> },
           {
             key: "questions",
             label: `Questions (${questions?.length ?? 0})`,
-            content: <QuestionManager chapterId={chapter.id} questions={(questions ?? []).map((q) => ({ ...q, openMistake: open.has(q.id) }))} />,
+            content: <QuestionManager chapterId={chapter.id} unitId={chapter.units.id} questions={(questions ?? []).map((q) => ({ ...q, openMistake: open.has(q.id) }))} />,
           },
           {
             key: "ai",
