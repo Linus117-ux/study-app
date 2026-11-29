@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -50,7 +51,13 @@ async function Unit({ params }: Pick<PageProps<"/units/[id]">, "params">) {
 
   return (
     <>
-      <PageHeader title={unit.name} back="/units" colour={unit.colour} subtitle={unit.archived_at ? "Archived" : unit.code} />
+      <PageHeader
+        title={unit.name}
+        back="/units"
+        colour={unit.colour}
+        subtitle={unit.archived_at ? "Archived" : unit.code}
+        action={<Link href={`/units/${unit.id}/tools`} className="btn-secondary min-h-9 px-3 text-xs">Tools</Link>}
+      />
       <div className="space-y-6">
         <UnitDetails unit={unit} cats={cats ?? []} today={today} />
 

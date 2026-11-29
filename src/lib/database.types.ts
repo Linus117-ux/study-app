@@ -19,6 +19,38 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"case_briefs": {
+                  Row: {
+                    "chapter_id": string | null,"created_at": string,"facts": string,"holding": string,"id": string,"issue": string,"name": string,"notes": string | null,"rule": string,"unit_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_id"?: string | null,"created_at"?: string,"facts"?: string,"holding"?: string,"id"?: string,"issue"?: string,"name": string,"notes"?: string | null,"rule"?: string,"unit_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "chapter_id"?: string | null,"created_at"?: string,"facts"?: string,"holding"?: string,"id"?: string,"issue"?: string,"name"?: string,"notes"?: string | null,"rule"?: string,"unit_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_briefs_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
+      foreignKeyName: "case_briefs_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapters"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_briefs_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"chapters": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"id": string,"in_scope": boolean,"position": number,"status": Database["public"]['Enums']["chapter_status"],"status_locked": boolean,"title": string,"unit_id": string,"updated_at": string,"user_id": string
@@ -106,6 +138,58 @@ isOneToOne: false
       columns: ["topic_id"]
 isOneToOne: false
       referencedRelation: "topics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"formulas": {
+                  Row: {
+                    "chapter_id": string | null,"created_at": string,"id": string,"latex": string,"note": string | null,"position": number,"title": string,"unit_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_id"?: string | null,"created_at"?: string,"id"?: string,"latex": string,"note"?: string | null,"position"?: number,"title": string,"unit_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "chapter_id"?: string | null,"created_at"?: string,"id"?: string,"latex"?: string,"note"?: string | null,"position"?: number,"title"?: string,"unit_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "formulas_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
+      foreignKeyName: "formulas_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapters"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "formulas_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"irac_answers": {
+                  Row: {
+                    "application": string,"conclusion": string,"created_at": string,"feedback": Json | null,"id": string,"issue": string,"prompt": string,"rule": string,"unit_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application"?: string,"conclusion"?: string,"created_at"?: string,"feedback"?: Json | null,"id"?: string,"issue"?: string,"prompt": string,"rule"?: string,"unit_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "application"?: string,"conclusion"?: string,"created_at"?: string,"feedback"?: Json | null,"id"?: string,"issue"?: string,"prompt"?: string,"rule"?: string,"unit_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "irac_answers_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
       referencedColumns: ["id"]
     }
                   ]

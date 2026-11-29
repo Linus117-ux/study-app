@@ -76,6 +76,7 @@ export function FileAi({
             {summary}
           </div>
         )}
+        {segments && segments.length > 0 && <SpeechStats segments={segments} />}
         {segments && segments.length > 0 ? (
           <details>
             <summary className="cursor-pointer text-sm text-indigo-600 dark:text-indigo-400">Transcript with timestamps</summary>
@@ -105,5 +106,23 @@ export function FileAi({
         <Generator chapters={chapters} defaultChapterId={chapterId ?? undefined} fileId={fileId} />
       </div>
     </section>
+  );
+}
+
+const FILLERS = ["um", "uh", "erm", "like", "you know", "basically", "actually", "so yeah"];
+
+/** Words per minute and filler words, for speech practice recordings. */
+function SpeechStats({ segments }: { segments: Segment[] }) {
+  const text = segments.map((s) => s.text).join(" ").toLowerCase();
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(segments.at(-1)!.end - segments[0].start, 1) / 60;
+  const wpm = Math.round(words / minutes);
+  const fillers = FILLERS.map((f) => ({ f, n: (text.match(new RegExp(`\\b${f}\\b`, "g")) ?? []).length })).filter((x) => x.n > 0);
+  return (
+    <div className="grid grid-cols-3 gap-2 text-center text-sm">
+      <div className="rounded-xl bg-zinc-50 p-2 dark:bg-zinc-950"><p className="text-lg font-bold">{wpm}</p><p className="text-xs text-zinc-500">words/min {wpm > 170 ? "(fast)" : wpm < 110 ? "(slow)" : "(good)"}</p></div>
+      <div className="rounded-xl bg-zinc-50 p-2 dark:bg-zinc-950"><p className="text-lg font-bold">{words}</p><p className="text-xs text-zinc-500">words</p></div>
+      <div className="rounded-xl bg-zinc-50 p-2 dark:bg-zinc-950"><p className="text-lg font-bold">{fillers.reduce((s, x) => s + x.n, 0)}</p><p className="text-xs text-zinc-500">fillers{fillers.length ? `: ${fillers.map((x) => `${x.f} ×${x.n}`).join(", ")}` : ""}</p></div>
+    </div>
   );
 }

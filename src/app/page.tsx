@@ -15,6 +15,7 @@ const SHORTCUTS = [
   { href: "/plan", label: "Study plan" },
   { href: "/progress", label: "Progress" },
   { href: "/progress/week", label: "Weekly report" },
+  { href: "/tools", label: "Unit tools" },
   { href: "/solve", label: "Photo solver" },
   { href: "/search", label: "Search" },
   { href: "/settings", label: "Settings" },
