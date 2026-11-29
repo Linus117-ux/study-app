@@ -51,6 +51,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"channel_sessions": {
+                  Row: {
+                    "created_at": string,"ended_at": string,"id": string,"kind": string,"minutes": number,"started_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ended_at"?: string,"id": string,"kind": string,"minutes": number,"started_at": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"ended_at"?: string,"id"?: string,"kind"?: string,"minutes"?: number,"started_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"channel_stats": {
+                  Row: {
+                    "day": string,"subscribers": number | null,"user_id": string,"videos": number | null,"views": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"subscribers"?: number | null,"user_id"?: string,"videos"?: number | null,"views"?: number | null
+                  }
+                  Update: {
+                    "day"?: string,"subscribers"?: number | null,"user_id"?: string,"videos"?: number | null,"views"?: number | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"chapters": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"id": string,"in_scope": boolean,"position": number,"status": Database["public"]['Enums']["chapter_status"],"status_locked": boolean,"title": string,"unit_id": string,"updated_at": string,"user_id": string
@@ -70,6 +98,60 @@ isOneToOne: false
       referencedRelation: "units"
       referencedColumns: ["id"]
     }
+                  ]
+                },"clips": {
+                  Row: {
+                    "caption": string | null,"created_at": string,"description": string | null,"hashtags": string | null,"id": string,"moment_id": string | null,"platforms": NonNullable<Json>,"position": number,"posted_at": string | null,"scheduled_at": string | null,"source_id": string | null,"status": Database["public"]['Enums']["clip_status"],"title": string,"type": Database["public"]['Enums']["clip_type"],"updated_at": string,"user_id": string,"youtube_video_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caption"?: string | null,"created_at"?: string,"description"?: string | null,"hashtags"?: string | null,"id"?: string,"moment_id"?: string | null,"platforms"?: NonNullable<Json>,"position"?: number,"posted_at"?: string | null,"scheduled_at"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["clip_status"],"title": string,"type"?: Database["public"]['Enums']["clip_type"],"updated_at"?: string,"user_id"?: string,"youtube_video_id"?: string | null
+                  }
+                  Update: {
+                    "caption"?: string | null,"created_at"?: string,"description"?: string | null,"hashtags"?: string | null,"id"?: string,"moment_id"?: string | null,"platforms"?: NonNullable<Json>,"position"?: number,"posted_at"?: string | null,"scheduled_at"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["clip_status"],"title"?: string,"type"?: Database["public"]['Enums']["clip_type"],"updated_at"?: string,"user_id"?: string,"youtube_video_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clips_moment_id_fkey"
+      columns: ["moment_id"]
+isOneToOne: false
+      referencedRelation: "source_moments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clips_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "creator_sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"creator_sources": {
+                  Row: {
+                    "created_at": string,"creator_name": string | null,"credit_line": string | null,"id": string,"is_news": boolean,"notes": string | null,"permission": Database["public"]['Enums']["permission_status"],"platform": string | null,"status": string,"title": string | null,"url": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"creator_name"?: string | null,"credit_line"?: string | null,"id"?: string,"is_news"?: boolean,"notes"?: string | null,"permission"?: Database["public"]['Enums']["permission_status"],"platform"?: string | null,"status"?: string,"title"?: string | null,"url": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"creator_name"?: string | null,"credit_line"?: string | null,"id"?: string,"is_news"?: boolean,"notes"?: string | null,"permission"?: Database["public"]['Enums']["permission_status"],"platform"?: string | null,"status"?: string,"title"?: string | null,"url"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"creator_templates": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"kind": string,"name": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"id"?: string,"kind": string,"name": string,"user_id"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"name"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"files": {
                   Row: {
@@ -365,17 +447,37 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "calendar_token": string,"daily_minutes": number,"max_upload_mb": number,"pomodoro_break_min": number,"pomodoro_focus_min": number,"updated_at": string,"user_id": string,"weekly_goal_chapters": number,"weekly_goal_hours": number
+                    "calendar_token": string,"channel_daily_min": number,"creator_unlock_minutes": number,"daily_minutes": number,"edit_days": (number)[],"exam_week_channel_min": number,"max_upload_mb": number,"pomodoro_break_min": number,"pomodoro_focus_min": number,"research_cap_min": number,"updated_at": string,"user_id": string,"weekly_goal_chapters": number,"weekly_goal_hours": number,"youtube_channel_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "calendar_token"?: string,"daily_minutes"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number
+                    "calendar_token"?: string,"channel_daily_min"?: number,"creator_unlock_minutes"?: number,"daily_minutes"?: number,"edit_days"?: (number)[],"exam_week_channel_min"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"research_cap_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number,"youtube_channel_id"?: string | null
                   }
                   Update: {
-                    "calendar_token"?: string,"daily_minutes"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number
+                    "calendar_token"?: string,"channel_daily_min"?: number,"creator_unlock_minutes"?: number,"daily_minutes"?: number,"edit_days"?: (number)[],"exam_week_channel_min"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"research_cap_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number,"youtube_channel_id"?: string | null
                   }
                   Relationships: [
                     
+                  ]
+                },"source_moments": {
+                  Row: {
+                    "created_at": string,"end_seconds": number | null,"id": string,"note": string | null,"source_id": string,"start_seconds": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"end_seconds"?: number | null,"id"?: string,"note"?: string | null,"source_id": string,"start_seconds": number,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"end_seconds"?: number | null,"id"?: string,"note"?: string | null,"source_id"?: string,"start_seconds"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "source_moments_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "creator_sources"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"study_sessions": {
                   Row: {
@@ -509,6 +611,9 @@ isOneToOne: false
 "owns_question":
 { Args: { "q": string }; Returns: boolean
                            },
+"owns_source":
+{ Args: { "s": string }; Returns: boolean
+                           },
 "owns_unit":
 { Args: { "u": string }; Returns: boolean
                            },
@@ -525,7 +630,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "chapter_status": "not_started"|"learning"|"revising"|"mastered","file_kind": "file"|"link"
+            "chapter_status": "not_started"|"learning"|"revising"|"mastered","clip_status": "found"|"clipped"|"edited"|"captioned"|"posted","clip_type": "news"|"leak"|"gameplay"|"reaction"|"trailer"|"other","file_kind": "file"|"link","permission_status": "unknown"|"requested"|"granted"|"denied"|"not_needed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -641,7 +746,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "chapter_status": ["not_started", "learning", "revising", "mastered"],"file_kind": ["file", "link"]
+            "chapter_status": ["not_started", "learning", "revising", "mastered"],"clip_status": ["found", "clipped", "edited", "captioned", "posted"],"clip_type": ["news", "leak", "gameplay", "reaction", "trailer", "other"],"file_kind": ["file", "link"],"permission_status": ["unknown", "requested", "granted", "denied", "not_needed"]
           }
         }
 } as const

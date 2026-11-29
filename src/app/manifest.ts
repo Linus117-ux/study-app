@@ -16,6 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    // Lets "Share → Study" from YouTube, X, Reddit etc. drop links into the channel inbox
+    share_target: { action: "/creator/share", method: "GET", params: { title: "title", text: "text", url: "url" } },
     shortcuts: [
       { name: "Review flashcards", url: "/review" },
       { name: "Start session", url: "/timer" },

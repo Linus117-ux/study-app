@@ -32,7 +32,13 @@ async function SettingsLoader() {
         daily_minutes: settings?.daily_minutes ?? 180,
         weekly_goal_hours: Number(settings?.weekly_goal_hours ?? 20),
         weekly_goal_chapters: settings?.weekly_goal_chapters ?? 4,
+        creator_unlock_minutes: settings?.creator_unlock_minutes ?? 120,
+        channel_daily_min: settings?.channel_daily_min ?? 60,
+        research_cap_min: settings?.research_cap_min ?? 25,
+        exam_week_channel_min: settings?.exam_week_channel_min ?? 15,
       }}
+      editDays={settings?.edit_days ?? [3, 6]}
+      youtubeChannelId={settings?.youtube_channel_id ?? ""}
     />
   );
 }

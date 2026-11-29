@@ -13,6 +13,10 @@ type Values = {
   daily_minutes: number;
   weekly_goal_hours: number;
   weekly_goal_chapters: number;
+  creator_unlock_minutes: number;
+  channel_daily_min: number;
+  research_cap_min: number;
+  exam_week_channel_min: number;
 };
 type Theme = "system" | "light" | "dark";
 
@@ -23,9 +27,13 @@ function applyTheme(t: Theme) {
   document.documentElement.classList.toggle("dark", dark);
 }
 
-export function SettingsForm({ email, initial }: { email: string; initial: Values }) {
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+export function SettingsForm({ email, initial, editDays, youtubeChannelId }: { email: string; initial: Values; editDays: number[]; youtubeChannelId: string }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
+  const [days, setDays] = useState<number[]>(editDays);
+  const [channelId, setChannelId] = useState(youtubeChannelId);
   const [theme, setTheme] = useState<Theme>("system");
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -40,7 +48,9 @@ export function SettingsForm({ email, initial }: { email: string; initial: Value
     start(async () => {
       const supabase = createClient();
       const { data } = await supabase.auth.getUser();
-      const { error } = await supabase.from("settings").upsert({ user_id: data.user!.id, ...values });
+      const { error } = await supabase
+        .from("settings")
+        .upsert({ user_id: data.user!.id, ...values, edit_days: days, youtube_channel_id: channelId.trim() || null });
       setMessage(error ? error.message : "Saved.");
       router.refresh();
     });
@@ -74,6 +84,29 @@ export function SettingsForm({ email, initial }: { email: string; initial: Value
         <div className="grid grid-cols-2 gap-3">
           {num("weekly_goal_hours", "Weekly goal", 0, 100, "hours")}
           {num("weekly_goal_chapters", "Chapters improved", 0, 50, "/ week")}
+        </div>
+        <p className="label pt-2">Channel time</p>
+        <div className="grid grid-cols-2 gap-3">
+          {num("creator_unlock_minutes", "Study first", 0, 960, "min")}
+          {num("channel_daily_min", "Channel time/day", 0, 480, "min")}
+          {num("research_cap_min", "Research cap", 5, 120, "min")}
+          {num("exam_week_channel_min", "Exam-week session", 0, 120, "min")}
+        </div>
+        <div>
+          <p className="label">Batch editing days</p>
+          <div className="flex gap-1">
+            {DAYS.map((label, i) => (
+              <button type="button" key={label} aria-pressed={days.includes(i + 1)}
+                className={`chip px-2 py-1 ${days.includes(i + 1) ? "bg-indigo-600 text-white" : "bg-zinc-100 dark:bg-zinc-800"}`}
+                onClick={() => setDays(days.includes(i + 1) ? days.filter((d) => d !== i + 1) : [...days, i + 1].sort())}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="set-yt">YouTube channel ID</label>
+          <input id="set-yt" className="input font-mono" placeholder="UC…" value={channelId} onChange={(e) => setChannelId(e.target.value)} />
         </div>
         <p className="label pt-2">Uploads and timer</p>
         {num("max_upload_mb", "Max size per uploaded file", 1, 5000, "MB")}

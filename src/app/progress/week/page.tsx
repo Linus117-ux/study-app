@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate } from "@/lib/dates";
+import { formatDate, localDate } from "@/lib/dates";
 import { requestClock } from "@/lib/request";
 import { loadPlannerInput } from "@/lib/plan-server";
 import { addDays, chapterWeight, weekStart } from "@/lib/planner";
@@ -30,7 +30,7 @@ async function Report({ searchParams }: Pick<PageProps<"/progress/week">, "searc
   const to = addDays(from, 6);
   const isCurrent = from === weekStart(today);
 
-  const [activity, units, settings, snapsStart, snapsEnd, progress, chapters, plannerInput] = await Promise.all([
+  const [activity, units, settings, snapsStart, snapsEnd, progress, chapters, plannerInput, channel, posted] = await Promise.all([
     loadActivity(supabase, timeZone, today, Math.max(14, Math.round((Date.parse(today) - Date.parse(from)) / 86_400_000) + 8)),
     supabase.from("units").select("id, name, colour").is("archived_at", null).order("position"),
     supabase.from("settings").select("weekly_goal_hours, weekly_goal_chapters").maybeSingle(),
@@ -39,7 +39,12 @@ async function Report({ searchParams }: Pick<PageProps<"/progress/week">, "searc
     supabase.from("chapter_progress").select("chapter_id, mastery"),
     supabase.from("chapters").select("id, title, in_scope, archived_at, units(name)"),
     loadPlannerInput(supabase, today, now.toISOString()),
+    supabase.from("channel_sessions").select("minutes, started_at").gte("started_at", new Date(Date.parse(from) - 86_400_000).toISOString()).lte("started_at", new Date(Date.parse(to) + 2 * 86_400_000).toISOString()),
+    supabase.from("clips").select("posted_at").not("posted_at", "is", null).gte("posted_at", new Date(Date.parse(from) - 86_400_000).toISOString()),
   ]);
+  const inWeek = (iso: string) => { const d = localDate(new Date(iso), timeZone); return d >= from && d <= to; };
+  const channelHours = (channel.data ?? []).filter((c) => inWeek(c.started_at)).reduce((s, c) => s + c.minutes, 0) / 60;
+  const clipsPosted = (posted.data ?? []).filter((c) => inWeek(c.posted_at!)).length;
 
   const hours = sumMinutes(activity, from, to) / 60;
   const goalH = Number(settings.data?.weekly_goal_hours ?? 20);
@@ -90,6 +95,8 @@ async function Report({ searchParams }: Pick<PageProps<"/progress/week">, "searc
         <Goal label="Chapters improved" value={`${improved.length} / ${goalCh}`} ok={improved.length >= goalCh} />
         <Goal label="Cards reviewed" value={String(reviews)} />
         <Goal label="Question accuracy" value={acc === null ? "—" : `${pct(acc)} of ${attempts.length}`} />
+        <Goal label="Channel hours" value={channelHours.toFixed(1)} />
+        <Goal label="Clips posted" value={String(clipsPosted)} />
       </section>
 
       <section>

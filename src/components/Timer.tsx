@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { queueSession, syncPending } from "@/lib/offline";
+import { SawSomething } from "./creator/SawSomething";
 
 type Preset = { key: string; label: string; focus: number; rest: number };
 type Phase = "idle" | "focus" | "break";
@@ -233,6 +234,7 @@ export function Timer({
           <button className="btn-secondary min-h-14 text-red-600" onClick={stop}>{s.phase === "break" ? "Skip break" : "Stop"}</button>
         </div>
       )}
+      {running && <SawSomething compact />}
       {message && <p className="text-center text-sm text-emerald-600 dark:text-emerald-400">{message}</p>}
     </div>
   );
