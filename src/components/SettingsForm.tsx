@@ -5,7 +5,14 @@ import { useEffect, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { db } from "@/lib/offline";
 
-type Values = { max_upload_mb: number; pomodoro_focus_min: number; pomodoro_break_min: number };
+type Values = {
+  max_upload_mb: number;
+  pomodoro_focus_min: number;
+  pomodoro_break_min: number;
+  daily_minutes: number;
+  weekly_goal_hours: number;
+  weekly_goal_chapters: number;
+};
 type Theme = "system" | "light" | "dark";
 
 function applyTheme(t: Theme) {
@@ -61,6 +68,13 @@ export function SettingsForm({ email, initial }: { email: string; initial: Value
   return (
     <div className="space-y-5">
       <form onSubmit={save} className="card space-y-4">
+        <p className="label">Planner and goals</p>
+        {num("daily_minutes", "Study time per day (planner)", 0, 960, "min")}
+        <div className="grid grid-cols-2 gap-3">
+          {num("weekly_goal_hours", "Weekly goal", 0, 100, "hours")}
+          {num("weekly_goal_chapters", "Chapters improved", 0, 50, "/ week")}
+        </div>
+        <p className="label pt-2">Uploads and timer</p>
         {num("max_upload_mb", "Max size per uploaded file", 1, 5000, "MB")}
         <p className="-mt-2 text-xs text-zinc-500">Supabase&apos;s free plan caps files at 50 MB, whatever you set here.</p>
         <div className="grid grid-cols-2 gap-3">

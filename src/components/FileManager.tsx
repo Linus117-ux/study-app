@@ -71,6 +71,8 @@ export function FileManager({
     );
     if (input.current) input.current.value = "";
     router.refresh();
+    // The status lines are informational only; clear the successful ones after a moment.
+    setTimeout(() => setUploads((prev) => prev.filter((p) => p.status === "error")), 5000);
   }
 
   function addLink(e: React.FormEvent) {
@@ -129,7 +131,7 @@ export function FileManager({
               <li key={i} className="flex justify-between gap-2">
                 <span className="truncate">{u.name}</span>
                 <span className={u.status === "error" ? "text-red-600" : u.status === "done" ? "text-emerald-600" : "text-zinc-500"}>
-                  {u.status === "uploading" ? "Uploading…" : u.status === "done" ? "Done" : u.message}
+                  {u.status === "uploading" ? "Uploading…" : u.status === "done" ? "✓ Saved — listed below" : u.message}
                 </span>
               </li>
             ))}

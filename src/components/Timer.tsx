@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { queueSession, syncPending } from "@/lib/offline";
 
@@ -17,6 +18,7 @@ type TimerState = {
   startedAt: string | null; // when the focus block began
   endsAt: number | null; // epoch ms, while running
   remainingMs: number | null; // while paused
+  planItemId?: string | null; // when started from today's plan
 };
 
 const STORAGE_KEY = "focus-timer";
@@ -75,14 +77,31 @@ export function Timer({
   const [now, setNow] = useState(() => Date.now());
   const [message, setMessage] = useState<string | null>(null);
 
-  // Restore a saved timer on mount
+  const params = useSearchParams();
+
+  // Restore a saved timer on mount; a link from the plan (?plan=&unit=&chapter=&minutes=) pre-fills an idle timer.
   useEffect(() => {
+    let restored: TimerState = initial;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring persisted timer on mount
-      if (saved) setState({ ...initial, ...JSON.parse(saved) });
+      if (saved) restored = { ...initial, ...JSON.parse(saved) };
     } catch {}
-  }, []);
+    const plan = params.get("plan");
+    if (restored.phase === "idle" && (plan || params.get("unit"))) {
+      const minutes = Number(params.get("minutes")) || restored.focusMin;
+      restored = {
+        ...restored,
+        mode: minutes === 25 ? "25/5" : minutes === 50 ? "50/10" : "plan",
+        focusMin: minutes,
+        breakMin: minutes >= 45 ? 10 : 5,
+        unitId: params.get("unit") ?? "",
+        chapterId: params.get("chapter") ?? "",
+        planItemId: plan,
+      };
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring persisted timer on mount
+    setState(restored);
+  }, [params]);
 
   async function logFocus(state: TimerState, minutes: number, endedAt: Date) {
     if (!state.sessionId || !state.startedAt || minutes < 1) return;
@@ -94,6 +113,7 @@ export function Timer({
       focus_minutes: minutes,
       started_at: state.startedAt,
       ended_at: endedAt.toISOString(),
+      plan_item_id: state.planItemId ?? null,
     });
     const unit = units.find((u) => u.id === state.unitId)?.name;
     setMessage(`Logged ${minutes} min${unit ? ` to ${unit}` : ""}.`);
@@ -118,7 +138,7 @@ export function Timer({
       chime();
       if (cur.phase === "focus") {
         logRef.current(cur, cur.focusMin, new Date(cur.endsAt));
-        setRef.current({ ...cur, phase: "break", sessionId: null, startedAt: null, endsAt: cur.endsAt + cur.breakMin * 60_000 });
+        setRef.current({ ...cur, phase: "break", sessionId: null, startedAt: null, planItemId: null, endsAt: cur.endsAt + cur.breakMin * 60_000 });
       } else {
         setRef.current({ ...cur, phase: "idle", endsAt: null });
       }
@@ -146,7 +166,7 @@ export function Timer({
       if (minutes >= 1) logFocus(s, minutes, new Date());
       else setMessage("Stopped — under a minute, nothing logged.");
     }
-    setS({ ...s, phase: "idle", sessionId: null, startedAt: null, endsAt: null, remainingMs: null });
+    setS({ ...s, phase: "idle", sessionId: null, startedAt: null, endsAt: null, remainingMs: null, planItemId: null });
   }
 
   const pauseResume = () =>
@@ -174,6 +194,7 @@ export function Timer({
           </span>
           <span className="text-6xl font-bold tabular-nums" role="timer" aria-live="off">{mm}:{ss}</span>
           {unit && <span className="mt-1 max-w-[70%] truncate text-sm text-zinc-500">{unit.name}</span>}
+          {s.planItemId && <span className="text-xs text-indigo-600 dark:text-indigo-400">From today&apos;s plan</span>}
         </div>
       </div>
 

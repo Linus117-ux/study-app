@@ -29,6 +29,9 @@ async function SettingsLoader() {
         max_upload_mb: settings?.max_upload_mb ?? 50,
         pomodoro_focus_min: settings?.pomodoro_focus_min ?? 25,
         pomodoro_break_min: settings?.pomodoro_break_min ?? 5,
+        daily_minutes: settings?.daily_minutes ?? 180,
+        weekly_goal_hours: Number(settings?.weekly_goal_hours ?? 20),
+        weekly_goal_chapters: settings?.weekly_goal_chapters ?? 4,
       }}
     />
   );

@@ -9,6 +9,7 @@ import { PageHeader, Skeleton } from "@/components/PageHeader";
 import { QuestionManager } from "@/components/QuestionManager";
 import { StatusSelect } from "@/components/StatusSelect";
 import { Tabs } from "@/components/Tabs";
+import { masteryColour, pct } from "@/lib/stats";
 
 export default function ChapterPage({ params }: PageProps<"/chapters/[id]">) {
   return (
@@ -22,7 +23,7 @@ async function Chapter({ params }: Pick<PageProps<"/chapters/[id]">, "params">) 
   const { id } = await params;
   const supabase = await createClient();
   const now = new Date().toISOString();
-  const [{ data: chapter }, { data: topics }, { data: cards }, { data: questions }, { data: mistakes }, { data: files }, { data: settings }] =
+  const [{ data: chapter }, { data: topics }, { data: cards }, { data: questions }, { data: mistakes }, { data: files }, { data: settings }, { data: progress }] =
     await Promise.all([
       supabase.from("chapters").select("*, units(id, name, colour)").eq("id", id).maybeSingle(),
       supabase.from("topics").select("id, title, archived_at").eq("chapter_id", id).order("position"),
@@ -31,6 +32,7 @@ async function Chapter({ params }: Pick<PageProps<"/chapters/[id]">, "params">) 
       supabase.from("mistakes").select("question_id, questions!inner(chapter_id)").eq("questions.chapter_id", id).is("resolved_at", null),
       supabase.from("files").select("*").eq("chapter_id", id).order("created_at", { ascending: false }),
       supabase.from("settings").select("max_upload_mb").maybeSingle(),
+      supabase.from("chapter_progress").select("mastery").eq("chapter_id", id).maybeSingle(),
     ]);
   if (!chapter || !chapter.units) notFound();
 
@@ -43,8 +45,15 @@ async function Chapter({ params }: Pick<PageProps<"/chapters/[id]">, "params">) 
         title={chapter.title}
         back={`/units/${chapter.units.id}`}
         colour={chapter.units.colour}
-        subtitle={<Link href={`/units/${chapter.units.id}`} className="hover:underline">{chapter.units.name}</Link>}
-        action={<StatusSelect chapterId={chapter.id} status={chapter.status} />}
+        subtitle={
+          <>
+            <Link href={`/units/${chapter.units.id}`} className="hover:underline">{chapter.units.name}</Link>
+            {" · "}
+            <span style={{ color: masteryColour(Number(progress?.mastery ?? 0)) }}>{pct(Number(progress?.mastery ?? 0))} mastered</span>
+            {!chapter.in_scope && " · not in exam scope"}
+          </>
+        }
+        action={<StatusSelect chapterId={chapter.id} status={chapter.status} locked={chapter.status_locked} />}
       />
       {chapter.archived_at && <p className="mb-4 rounded-xl bg-amber-100 p-3 text-sm text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">This chapter is archived. Restore it from the unit page.</p>}
       <Tabs

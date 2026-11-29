@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "chapters": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"id": string,"position": number,"status": Database["public"]['Enums']["chapter_status"],"title": string,"unit_id": string,"updated_at": string,"user_id": string
+                    "archived_at": string | null,"created_at": string,"id": string,"in_scope": boolean,"position": number,"status": Database["public"]['Enums']["chapter_status"],"status_locked": boolean,"title": string,"unit_id": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"position"?: number,"status"?: Database["public"]['Enums']["chapter_status"],"title": string,"unit_id": string,"updated_at"?: string,"user_id"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"in_scope"?: boolean,"position"?: number,"status"?: Database["public"]['Enums']["chapter_status"],"status_locked"?: boolean,"title": string,"unit_id": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"position"?: number,"status"?: Database["public"]['Enums']["chapter_status"],"title"?: string,"unit_id"?: string,"updated_at"?: string,"user_id"?: string
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"in_scope"?: boolean,"position"?: number,"status"?: Database["public"]['Enums']["chapter_status"],"status_locked"?: boolean,"title"?: string,"unit_id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -38,6 +38,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "files_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
       foreignKeyName: "files_chapter_id_fkey"
       columns: ["chapter_id"]
 isOneToOne: false
@@ -67,6 +73,12 @@ isOneToOne: false
       foreignKeyName: "flashcards_chapter_id_fkey"
       columns: ["chapter_id"]
 isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
+      foreignKeyName: "flashcards_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
       referencedRelation: "chapters"
       referencedColumns: ["id"]
     },{
@@ -74,6 +86,32 @@ isOneToOne: false
       columns: ["topic_id"]
 isOneToOne: false
       referencedRelation: "topics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mastery_snapshots": {
+                  Row: {
+                    "chapter_id": string,"day": string,"mastery": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_id": string,"day": string,"mastery": number,"user_id"?: string
+                  }
+                  Update: {
+                    "chapter_id"?: string,"day"?: string,"mastery"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mastery_snapshots_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
+      foreignKeyName: "mastery_snapshots_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapters"
       referencedColumns: ["id"]
     }
                   ]
@@ -94,6 +132,52 @@ isOneToOne: false
       columns: ["question_id"]
 isOneToOne: true
       referencedRelation: "questions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plan_days": {
+                  Row: {
+                    "created_at": string,"day": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"day": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"day"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"plan_items": {
+                  Row: {
+                    "chapter_id": string | null,"created_at": string,"day": string,"done_minutes": number,"id": string,"kind": string,"minutes": number,"position": number,"reason": string | null,"status": string,"unit_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_id"?: string | null,"created_at"?: string,"day": string,"done_minutes"?: number,"id"?: string,"kind": string,"minutes": number,"position"?: number,"reason"?: string | null,"status"?: string,"unit_id"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "chapter_id"?: string | null,"created_at"?: string,"day"?: string,"done_minutes"?: number,"id"?: string,"kind"?: string,"minutes"?: number,"position"?: number,"reason"?: string | null,"status"?: string,"unit_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plan_items_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
+      foreignKeyName: "plan_items_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapters"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plan_items_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
       referencedColumns: ["id"]
     }
                   ]
@@ -133,6 +217,12 @@ isOneToOne: false
       foreignKeyName: "questions_chapter_id_fkey"
       columns: ["chapter_id"]
 isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
+      foreignKeyName: "questions_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
       referencedRelation: "chapters"
       referencedColumns: ["id"]
     },{
@@ -165,35 +255,47 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "max_upload_mb": number,"pomodoro_break_min": number,"pomodoro_focus_min": number,"updated_at": string,"user_id": string
+                    "calendar_token": string,"daily_minutes": number,"max_upload_mb": number,"pomodoro_break_min": number,"pomodoro_focus_min": number,"updated_at": string,"user_id": string,"weekly_goal_chapters": number,"weekly_goal_hours": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"updated_at"?: string,"user_id"?: string
+                    "calendar_token"?: string,"daily_minutes"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number
                   }
                   Update: {
-                    "max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"updated_at"?: string,"user_id"?: string
+                    "calendar_token"?: string,"daily_minutes"?: number,"max_upload_mb"?: number,"pomodoro_break_min"?: number,"pomodoro_focus_min"?: number,"updated_at"?: string,"user_id"?: string,"weekly_goal_chapters"?: number,"weekly_goal_hours"?: number
                   }
                   Relationships: [
                     
                   ]
                 },"study_sessions": {
                   Row: {
-                    "chapter_id": string | null,"created_at": string,"ended_at": string,"focus_minutes": number,"id": string,"mode": string,"started_at": string,"unit_id": string | null,"user_id": string
+                    "chapter_id": string | null,"created_at": string,"ended_at": string,"focus_minutes": number,"id": string,"mode": string,"plan_item_id": string | null,"started_at": string,"unit_id": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "chapter_id"?: string | null,"created_at"?: string,"ended_at"?: string,"focus_minutes": number,"id"?: string,"mode"?: string,"started_at": string,"unit_id"?: string | null,"user_id"?: string
+                    "chapter_id"?: string | null,"created_at"?: string,"ended_at"?: string,"focus_minutes": number,"id"?: string,"mode"?: string,"plan_item_id"?: string | null,"started_at": string,"unit_id"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "chapter_id"?: string | null,"created_at"?: string,"ended_at"?: string,"focus_minutes"?: number,"id"?: string,"mode"?: string,"started_at"?: string,"unit_id"?: string | null,"user_id"?: string
+                    "chapter_id"?: string | null,"created_at"?: string,"ended_at"?: string,"focus_minutes"?: number,"id"?: string,"mode"?: string,"plan_item_id"?: string | null,"started_at"?: string,"unit_id"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "study_sessions_chapter_id_fkey"
       columns: ["chapter_id"]
 isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
+      foreignKeyName: "study_sessions_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
       referencedRelation: "chapters"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "study_sessions_plan_item_id_fkey"
+      columns: ["plan_item_id"]
+isOneToOne: false
+      referencedRelation: "plan_items"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "study_sessions_unit_id_fkey"
@@ -216,6 +318,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "topics_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter_progress"
+      referencedColumns: ["chapter_id"]
+    },{
       foreignKeyName: "topics_chapter_id_fkey"
       columns: ["chapter_id"]
 isOneToOne: false
@@ -260,10 +368,29 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "chapter_progress": {
+                  Row: {
+                    "attempted": number | null,"chapter_id": string,"due_cards": number | null,"mastery": number | null,"n_cards": number | null,"n_questions": number | null,"unit_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "chapters_unit_id_fkey"
+      columns: ["unit_id"]
+isOneToOne: false
+      referencedRelation: "units"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
-            "owns_chapter":
+            "calendar_events":
+{ Args: { "token": string }; Returns: {
+              "kind": string,"minutes": number,"starts_on": string,"title": string,"uid": string
+            }[]
+                           },
+"owns_chapter":
 { Args: { "c": string }; Returns: boolean
                            },
 "owns_flashcard":
@@ -274,6 +401,9 @@ isOneToOne: false
                            },
 "owns_unit":
 { Args: { "u": string }; Returns: boolean
+                           },
+"refresh_chapter_status":
+{ Args: { "ch": string }; Returns: undefined
                            },
 "seed_user":
 { Args: { "uid": string }; Returns: undefined

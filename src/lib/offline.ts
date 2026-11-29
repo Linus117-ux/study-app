@@ -41,6 +41,7 @@ export type PendingSession = {
   focus_minutes: number;
   started_at: string;
   ended_at: string;
+  plan_item_id?: string | null;
 };
 
 interface StudyDB extends DBSchema {
