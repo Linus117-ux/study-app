@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { aiPost } from "@/lib/ai/client";
 import { MathText } from "./MathText";
 
 export type PracticeQuestion = {
@@ -25,6 +26,8 @@ export function Practice({ questions, doneHref, doneLabel }: { questions: Practi
   const [results, setResults] = useState<boolean[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [hints, setHints] = useState<{ level: number; text: string }[]>([]);
+  const [hintBusy, setHintBusy] = useState(false);
 
   if (questions.length === 0) {
     return (
@@ -65,6 +68,7 @@ export function Practice({ questions, doneHref, doneLabel }: { questions: Practi
       setIndex(index + 1);
       setAnswer("");
       setRevealed(false);
+      setHints([]);
     });
   }
 
@@ -89,6 +93,33 @@ export function Practice({ questions, doneHref, doneLabel }: { questions: Practi
       {!revealed ? (
         <>
           <textarea className="input min-h-28" placeholder="Work it out here (optional)…" value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="Your answer" />
+          {hints.map((h, i) => (
+            <div key={i} className="rounded-xl bg-amber-50 p-3 text-sm dark:bg-amber-500/10">
+              <p className="label">{h.level === 1 ? "Nudge" : "Next step"}</p>
+              <MathText text={h.text} />
+            </div>
+          ))}
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-zinc-500">I&apos;m stuck:</span>
+            {[1, 2].map((level) => (
+              <button key={level} className="btn-ghost min-h-9 border border-zinc-300 text-xs dark:border-zinc-700" disabled={hintBusy}
+                onClick={async () => {
+                  setHintBusy(true);
+                  setError(null);
+                  try {
+                    const r = await aiPost<{ hint: string }>("/api/ai/hint", { questionId: q.id, level, work: answer });
+                    setHints((h) => [...h, { level, text: r.hint }]);
+                  } catch (e) {
+                    setError((e as Error).message);
+                  } finally {
+                    setHintBusy(false);
+                  }
+                }}>
+                {hintBusy ? "…" : level === 1 ? "Nudge" : "Next step"}
+              </button>
+            ))}
+            <button className="btn-ghost min-h-9 border border-zinc-300 text-xs dark:border-zinc-700" onClick={() => setRevealed(true)}>Full solution</button>
+          </div>
           <button className="btn-primary w-full" onClick={() => setRevealed(true)}>Show solution</button>
         </>
       ) : (

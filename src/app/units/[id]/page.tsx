@@ -5,6 +5,8 @@ import { requestClock } from "@/lib/request";
 import { statusLabel } from "@/lib/types";
 import { pct } from "@/lib/stats";
 import { ScopeEditor } from "@/components/ScopeEditor";
+import { SyllabusImport } from "@/components/ai/SyllabusImport";
+import { NotesChat } from "@/components/ai/NotesChat";
 import { FileManager } from "@/components/FileManager";
 import { OrderedList } from "@/components/OrderedList";
 import { PageHeader, Skeleton } from "@/components/PageHeader";
@@ -63,7 +65,17 @@ async function Unit({ params }: Pick<PageProps<"/units/[id]">, "params">) {
             meta={meta}
             items={(chapters ?? []).map((c) => ({ id: c.id, label: c.title, archived: !!c.archived_at }))}
           />
+          <SyllabusImport
+            unitId={unit.id}
+            existingCount={(chapters ?? []).length}
+            files={(files ?? []).filter((f) => f.kind === "file" && /pdf|image/.test(f.mime_type ?? "")).map((f) => ({ id: f.id, name: f.name }))}
+          />
         </section>
+
+        <details className="card">
+          <summary className="cursor-pointer text-sm font-medium">Ask this unit&apos;s notes (AI)</summary>
+          <div className="mt-3"><NotesChat unitId={unit.id} /></div>
+        </details>
 
         <section>
           <h2 className="mb-2 text-sm font-semibold text-zinc-500">Files and links</h2>

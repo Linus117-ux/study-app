@@ -13,7 +13,7 @@ export function Tabs({ tabs }: { tabs: { key: string; label: string; content: Re
             role="tab"
             aria-selected={active === t.key}
             onClick={() => setActive(t.key)}
-            className={`min-h-9 flex-1 rounded-lg text-sm font-medium ${
+            className={`min-h-9 flex-1 rounded-lg px-1.5 text-xs font-medium whitespace-nowrap sm:text-sm ${
               active === t.key ? "bg-white shadow-sm dark:bg-zinc-900" : "text-zinc-500"
             }`}
           >

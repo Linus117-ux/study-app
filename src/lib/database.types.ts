@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "chapters": {
+            "ai_results": {
+                  Row: {
+                    "cache_key": string,"created_at": string,"id": string,"input_tokens": number,"kind": string,"model": string | null,"output": NonNullable<Json>,"output_tokens": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cache_key": string,"created_at"?: string,"id"?: string,"input_tokens"?: number,"kind": string,"model"?: string | null,"output": NonNullable<Json>,"output_tokens"?: number,"user_id"?: string
+                  }
+                  Update: {
+                    "cache_key"?: string,"created_at"?: string,"id"?: string,"input_tokens"?: number,"kind"?: string,"model"?: string | null,"output"?: NonNullable<Json>,"output_tokens"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"chapters": {
                   Row: {
                     "archived_at": string | null,"created_at": string,"id": string,"in_scope": boolean,"position": number,"status": Database["public"]['Enums']["chapter_status"],"status_locked": boolean,"title": string,"unit_id": string,"updated_at": string,"user_id": string
                   }
@@ -27,14 +41,14 @@ isOneToOne: false
                   ]
                 },"files": {
                   Row: {
-                    "chapter_id": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["file_kind"],"mime_type": string | null,"name": string,"size_bytes": number | null,"storage_path": string | null,"unit_id": string,"url": string | null,"user_id": string
+                    "chapter_id": string | null,"created_at": string,"extracted_text": string | null,"id": string,"kind": Database["public"]['Enums']["file_kind"],"mime_type": string | null,"name": string,"search": unknown,"size_bytes": number | null,"storage_path": string | null,"summary": string | null,"text_source": string | null,"transcript_segments": Json | null,"unit_id": string,"url": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "chapter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["file_kind"],"mime_type"?: string | null,"name": string,"size_bytes"?: number | null,"storage_path"?: string | null,"unit_id": string,"url"?: string | null,"user_id"?: string
+                    "chapter_id"?: string | null,"created_at"?: string,"extracted_text"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["file_kind"],"mime_type"?: string | null,"name": string,"search"?: never,"size_bytes"?: number | null,"storage_path"?: string | null,"summary"?: string | null,"text_source"?: string | null,"transcript_segments"?: Json | null,"unit_id": string,"url"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "chapter_id"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["file_kind"],"mime_type"?: string | null,"name"?: string,"size_bytes"?: number | null,"storage_path"?: string | null,"unit_id"?: string,"url"?: string | null,"user_id"?: string
+                    "chapter_id"?: string | null,"created_at"?: string,"extracted_text"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["file_kind"],"mime_type"?: string | null,"name"?: string,"search"?: never,"size_bytes"?: number | null,"storage_path"?: string | null,"summary"?: string | null,"text_source"?: string | null,"transcript_segments"?: Json | null,"unit_id"?: string,"url"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -59,14 +73,14 @@ isOneToOne: false
                   ]
                 },"flashcards": {
                   Row: {
-                    "archived_at": string | null,"back": string,"chapter_id": string,"created_at": string,"difficulty": number,"due": string,"elapsed_days": number,"front": string,"id": string,"lapses": number,"last_review": string | null,"learning_steps": number,"reps": number,"scheduled_days": number,"stability": number,"state": number,"topic_id": string | null,"updated_at": string,"user_id": string
+                    "ai_generated": boolean,"archived_at": string | null,"back": string,"chapter_id": string,"created_at": string,"difficulty": number,"due": string,"elapsed_days": number,"front": string,"id": string,"lapses": number,"last_review": string | null,"learning_steps": number,"reps": number,"scheduled_days": number,"search": unknown,"source_file_id": string | null,"stability": number,"state": number,"topic_id": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"back": string,"chapter_id": string,"created_at"?: string,"difficulty"?: number,"due"?: string,"elapsed_days"?: number,"front": string,"id"?: string,"lapses"?: number,"last_review"?: string | null,"learning_steps"?: number,"reps"?: number,"scheduled_days"?: number,"stability"?: number,"state"?: number,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "ai_generated"?: boolean,"archived_at"?: string | null,"back": string,"chapter_id": string,"created_at"?: string,"difficulty"?: number,"due"?: string,"elapsed_days"?: number,"front": string,"id"?: string,"lapses"?: number,"last_review"?: string | null,"learning_steps"?: number,"reps"?: number,"scheduled_days"?: number,"search"?: never,"source_file_id"?: string | null,"stability"?: number,"state"?: number,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"back"?: string,"chapter_id"?: string,"created_at"?: string,"difficulty"?: number,"due"?: string,"elapsed_days"?: number,"front"?: string,"id"?: string,"lapses"?: number,"last_review"?: string | null,"learning_steps"?: number,"reps"?: number,"scheduled_days"?: number,"stability"?: number,"state"?: number,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "ai_generated"?: boolean,"archived_at"?: string | null,"back"?: string,"chapter_id"?: string,"created_at"?: string,"difficulty"?: number,"due"?: string,"elapsed_days"?: number,"front"?: string,"id"?: string,"lapses"?: number,"last_review"?: string | null,"learning_steps"?: number,"reps"?: number,"scheduled_days"?: number,"search"?: never,"source_file_id"?: string | null,"stability"?: number,"state"?: number,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -80,6 +94,12 @@ isOneToOne: false
       columns: ["chapter_id"]
 isOneToOne: false
       referencedRelation: "chapters"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "flashcards_source_file_id_fkey"
+      columns: ["source_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "flashcards_topic_id_fkey"
@@ -203,14 +223,14 @@ isOneToOne: false
                   ]
                 },"questions": {
                   Row: {
-                    "archived_at": string | null,"chapter_id": string,"created_at": string,"id": string,"marks": number | null,"question": string,"solution": string,"source": string | null,"topic_id": string | null,"updated_at": string,"user_id": string
+                    "ai_generated": boolean,"archived_at": string | null,"chapter_id": string,"created_at": string,"id": string,"marks": number | null,"question": string,"search": unknown,"solution": string,"source": string | null,"source_file_id": string | null,"topic_id": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"chapter_id": string,"created_at"?: string,"id"?: string,"marks"?: number | null,"question": string,"solution"?: string,"source"?: string | null,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "ai_generated"?: boolean,"archived_at"?: string | null,"chapter_id": string,"created_at"?: string,"id"?: string,"marks"?: number | null,"question": string,"search"?: never,"solution"?: string,"source"?: string | null,"source_file_id"?: string | null,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"chapter_id"?: string,"created_at"?: string,"id"?: string,"marks"?: number | null,"question"?: string,"solution"?: string,"source"?: string | null,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "ai_generated"?: boolean,"archived_at"?: string | null,"chapter_id"?: string,"created_at"?: string,"id"?: string,"marks"?: number | null,"question"?: string,"search"?: never,"solution"?: string,"source"?: string | null,"source_file_id"?: string | null,"topic_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -224,6 +244,12 @@ isOneToOne: false
       columns: ["chapter_id"]
 isOneToOne: false
       referencedRelation: "chapters"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "questions_source_file_id_fkey"
+      columns: ["source_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "questions_topic_id_fkey"
@@ -404,6 +430,11 @@ isOneToOne: false
                            },
 "refresh_chapter_status":
 { Args: { "ch": string }; Returns: undefined
+                           },
+"search_all":
+{ Args: { "q": string }; Returns: {
+              "chapter_id": string,"id": string,"kind": string,"rank": number,"snippet": string,"title": string,"unit_id": string
+            }[]
                            },
 "seed_user":
 { Args: { "uid": string }; Returns: undefined

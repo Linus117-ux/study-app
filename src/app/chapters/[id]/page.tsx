@@ -9,6 +9,7 @@ import { PageHeader, Skeleton } from "@/components/PageHeader";
 import { QuestionManager } from "@/components/QuestionManager";
 import { StatusSelect } from "@/components/StatusSelect";
 import { Tabs } from "@/components/Tabs";
+import { ChapterAi } from "@/components/ai/ChapterAi";
 import { masteryColour, pct } from "@/lib/stats";
 
 export default function ChapterPage({ params }: PageProps<"/chapters/[id]">) {
@@ -63,6 +64,14 @@ async function Chapter({ params }: Pick<PageProps<"/chapters/[id]">, "params">) 
             key: "questions",
             label: `Questions (${questions?.length ?? 0})`,
             content: <QuestionManager chapterId={chapter.id} questions={(questions ?? []).map((q) => ({ ...q, openMistake: open.has(q.id) }))} />,
+          },
+          {
+            key: "ai",
+            label: "AI tutor",
+            content: (
+              <ChapterAi chapterId={chapter.id} chapterTitle={chapter.title}
+                topics={(topics ?? []).filter((t) => !t.archived_at).map((t) => t.title)} />
+            ),
           },
           {
             key: "topics",

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { db } from "@/lib/offline";
+import { AiStatus } from "./ai/AiStatus";
 
 type Values = {
   max_upload_mb: number;
@@ -84,6 +85,8 @@ export function SettingsForm({ email, initial }: { email: string; initial: Value
         <button className="btn-primary w-full" disabled={pending}>Save</button>
         {message && <p className="text-sm text-zinc-500">{message}</p>}
       </form>
+
+      <AiStatus />
 
       <div className="card space-y-2">
         <p className="label">Theme</p>
